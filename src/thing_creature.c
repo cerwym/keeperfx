@@ -40,6 +40,7 @@
 #include "config_lenses.h"
 #include "config_magic.h"
 #include "config_terrain.h"
+#include "kfx/tilesets/TileSetScan.h"
 #include "creature_battle.h"
 #include "creature_graphics.h"
 #include "creature_groups.h"
@@ -6200,16 +6201,30 @@ void check_for_creature_escape_from_lava(struct Thing *thing)
     }
 }
 
+/** Tile set slot of the slab the thing stands on, whatever the slab kind. 0 if none. */
+static unsigned char slab_tileset_id(struct Thing *thing)
+{
+    unsigned char ext_txtr = game.slab_ext_data[get_slab_number(subtile_slab(thing->mappos.x.stl.num), subtile_slab(thing->mappos.y.stl.num))] & TILE_SET_INDEX_MASK;
+    int texture = ext_txtr ? ext_txtr : game.texture_id + 1;
+    if ((texture <= 0) || (texture >= TEXTURE_VARIATIONS_COUNT))
+        return 0;
+    return (unsigned char)texture;
+}
+
 unsigned char path_tileset_id(struct Thing *thing)
 {
     struct SlabMap *slb = get_slabmap_thing_is_on(thing);
     if (slb->kind != SlbT_PATH)
         return 0;
-    unsigned char ext_txtr = game.slab_ext_data[get_slab_number(subtile_slab(thing->mappos.x.stl.num), subtile_slab(thing->mappos.y.stl.num))];
-    int texture = ext_txtr ? ext_txtr : game.texture_id + 1;
-    if ((texture <= 0) || (texture >= TEXTURE_VARIATIONS_COUNT))
+    return slab_tileset_id(thing);
+}
+
+unsigned char footstep_tileset_id(struct Thing *thing)
+{
+    struct SlabMap *slb = get_slabmap_thing_is_on(thing);
+    if ((slb->kind != SlbT_PATH) && !get_slab_stats(slb)->tileset_footsteps)
         return 0;
-    return (unsigned char)texture;
+    return slab_tileset_id(thing);
 }
 
 void process_creature_leave_footsteps(struct Thing *thing)

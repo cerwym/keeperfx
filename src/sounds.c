@@ -165,6 +165,24 @@ void play_sound_if_close_to_receiver(struct Coord3d *soundpos, SoundSmplTblID sm
     }
 }
 
+/** Picks a tileset footstep variant in [0, count) that differs from the last one played. */
+static int pick_tileset_footstep_variant(struct CreatureControl *cctrl, int count)
+{
+    if (count > 32)
+        count = 32;
+    if (count <= 1)
+        return 0;
+    int variant;
+    if (cctrl->footstep_last < count) {
+        variant = UNSYNC_RANDOM(count - 1);
+        if (variant >= cctrl->footstep_last)
+            variant++;
+    } else {
+        variant = UNSYNC_RANDOM(count);
+    }
+    return variant;
+}
+
 void play_creature_footstep(struct Thing *thing, SoundVolume loudness)
 {
     struct CreatureSound* crsound = get_creature_sound(thing, CrSnd_Foot);
@@ -172,21 +190,21 @@ void play_creature_footstep(struct Thing *thing, SoundVolume loudness)
         return;
     }
     struct CreatureControl* cctrl = creature_control_get_from_thing(thing);
-    const int smpl_variant = foot_down_sound_sample_variant[4 * cctrl->footstep_variant + cctrl->footstep_counter];
-    unsigned char tileset = path_tileset_id(thing);
+    unsigned char tileset = footstep_tileset_id(thing);
     SoundSmplTblID smpl_idx;
     unsigned short foot_snd = tileset_footstep_snd[tileset];
     if ((tileset != 0) && (foot_snd != 0)) {
-        int count = tileset_footstep_cnt[tileset];
-        int variant = (count > 1) ? smpl_variant % count : 0;
+        int variant = pick_tileset_footstep_variant(cctrl, tileset_footstep_cnt[tileset]);
+        cctrl->footstep_last = variant;
         smpl_idx = foot_snd + variant;
     } else {
+        const int smpl_variant = foot_down_sound_sample_variant[4 * cctrl->footstep_variant + cctrl->footstep_counter];
         smpl_idx = creature_sound_unified_id(crsound, smpl_variant);
-    }
-    cctrl->footstep_counter++;
-    if (cctrl->footstep_counter >= 4) {
-        cctrl->footstep_variant = UNSYNC_RANDOM(4);
-        cctrl->footstep_counter = 0;
+        cctrl->footstep_counter++;
+        if (cctrl->footstep_counter >= 4) {
+            cctrl->footstep_variant = UNSYNC_RANDOM(4);
+            cctrl->footstep_counter = 0;
+        }
     }
     const struct CreatureModelConfig* crconf = creature_stats_get(thing->model);
     thing_play_sample(thing, smpl_idx, crconf->footstep_pitch, 0, 3, 3, 1, loudness);

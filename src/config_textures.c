@@ -135,11 +135,29 @@ static TbBool load_tileset_config_file(const char *fname, unsigned short flags)
             continue;
         VALUE *name = value_dict_get(section, "Name");
         if (value_type(name) == VALUE_STRING)
+        {
+            if ((flags & CnfLd_AcceptPartial) && (tileset_name[slot][0] != '\0')
+                && (strcasecmp(tileset_name[slot], value_string(name)) != 0))
+            {
+                WARNLOG("tileset slot %d ([texture%d]) renamed from '%s' to '%s' by %s", slot, i, tileset_name[slot], value_string(name), fname);
+            }
             snprintf(tileset_name[slot], COMMAND_WORD_LEN, "%s", value_string(name));
+        }
         int model = value_parse_model(TCls_EffectElem, value_dict_get(section, "Footprint"));
         if (model >= 0)
             tileset_footprint[slot] = model;
         CONDITIONAL_ASSIGN_ARR2_SOUND(section, "FootstepSound", tileset_footstep_snd[slot], tileset_footstep_cnt[slot]);
+        VALUE *footstep = value_dict_get(section, "FootstepSound");
+        VALUE *footstep_name = (value_type(footstep) == VALUE_ARRAY) ? value_array_get(footstep, 0) : footstep;
+        if ((value_type(footstep_name) == VALUE_STRING) && (tileset_footstep_snd[slot] == 0))
+        {
+            WARNLOG("[texture%d] FootstepSound '%s' in %s is not a known sound name or a loadable file, so the creature's own footstep is used", i, value_string(footstep_name), fname);
+        }
+        if (tileset_footstep_cnt[slot] > 32)
+        {
+            WARNLOG("[texture%d] FootstepSound count %d in %s is above the limit of 32", i, tileset_footstep_cnt[slot], fname);
+            tileset_footstep_cnt[slot] = 32;
+        }
     }
     value_fini(&file_root);
     return true;

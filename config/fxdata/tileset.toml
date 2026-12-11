@@ -1,6 +1,21 @@
 # [textureN] is tmapaNNN.dat, the number a script passes. WINTER is [texture2], tmapa002.dat.
-# Footprint is the effect element on a path slab. FootstepSound is [id, count] or ["NAME", count].
-# A map or campaign file replaces any block it lists.
+# There are 31 usable blocks, [texture0] to [texture30]. A mod, campaign or map that reuses a
+# block number changes that block for everyone, and a warning is logged when it renames one.
+#
+# Name            Name scripts use for the tile set.
+# Footprint       Effect element left by creatures on a PATH slab.
+# FootstepSound   Sound played for each step on this tile set. One of:
+#                   [id, count]            sound bank id, then number of variants
+#                   ["NAME", count]        a name registered in sounds.cfg, then number of variants
+#                   ["sounds/step1.ogg", 4]  first of count numbered files (step1.ogg ... step4.ogg)
+#                   0                      no tile set sound, the creature's own footstep is used
+#                 Up to 32 variants. Each step picks a variant that differs from the previous one.
+#                 A file needs its extension (.wav, .ogg, ...). A file or name that can't be
+#                 found is logged and the creature's own footstep is used.
+#                 Applies to PATH slabs, and to any slab kind with TilesetFootsteps = 1 in terrain.cfg.
+#
+# A map or campaign file merges into the base file key by key: a block it lists only
+# changes the keys it contains.
 
 [texture0]
 Name = "STANDARD"

@@ -133,6 +133,8 @@ struct SlabConfigStats {
     unsigned char wlb_type;
     unsigned char is_ownable;
     unsigned char indestructible;
+    /** Whether creatures walking on this slab use the tileset footstep sound. Always on for PATH. */
+    unsigned char tileset_footsteps;
     GoldAmount gold_held;
 };
 

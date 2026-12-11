@@ -838,6 +838,7 @@ SAVE_STRUCT(SlabConfigStats, struct SlabConfigStats,
     SAVE_FIELD(struct SlabConfigStats, wlb_type, SV_U8),
     SAVE_FIELD(struct SlabConfigStats, is_ownable, SV_U8),
     SAVE_FIELD(struct SlabConfigStats, indestructible, SV_U8),
+    SAVE_FIELD(struct SlabConfigStats, tileset_footsteps, SV_U8),
     SAVE_FIELD(struct SlabConfigStats, gold_held, SV_I32),
 );
 

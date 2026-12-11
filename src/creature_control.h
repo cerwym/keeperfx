@@ -179,6 +179,8 @@ struct CreatureControl {
     unsigned char mood_flags;
     unsigned char footstep_variant;
     unsigned char footstep_counter;
+    /** Last tileset footstep variant played, so the next step can pick a different one. */
+    unsigned char footstep_last;
     /** Lair room index, that is the room which holds creature's lair object. */
     unsigned short lair_room_id;
     /** Lair object thing index. */

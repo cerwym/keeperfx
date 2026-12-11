@@ -125,6 +125,7 @@ static const struct NamedField terrain_slab_named_fields[] = {
     {"ANIMATED",          0, field_t(struct SlabConfigStats, animated),                      0, INT32_MIN,UINT32_MAX, NULL,          value_default,    assign_default},
     {"ISOWNABLE",         0, field_t(struct SlabConfigStats, is_ownable),                    0, INT32_MIN,UINT32_MAX, NULL,          value_default,    assign_default},
     {"INDESTRUCTIBLE",    0, field_t(struct SlabConfigStats, indestructible),                0, INT32_MIN,UINT32_MAX, NULL,          value_default,    assign_default},
+    {"TILESETFOOTSTEPS",  0, field_t(struct SlabConfigStats, tileset_footsteps),             0, INT32_MIN,UINT32_MAX, NULL,          value_default,    assign_default},
     {"GOLDHELD",          0, field_t(struct SlabConfigStats, gold_held),                     0, INT32_MIN,UINT32_MAX, NULL,          value_default,    assign_default},
     {NULL},
 };
